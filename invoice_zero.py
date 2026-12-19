@@ -1,4 +1,5 @@
 import logging
+import os
 import sys
 import time
 from textwrap import shorten
@@ -10,8 +11,21 @@ from PIL import Image, ImageDraw, ImageFont
 
 import ST7789
 
+def load_api_key() -> str:
+    key = os.environ.get("LNBITS_INVOICE_KEY", "").strip()
+    path = os.path.expanduser("~/.lnbits_invoice_key")
+    if not key and os.path.exists(path):
+        with open(path, encoding="utf-8") as handle:
+            key = handle.read().strip()
+    if not key:
+        sys.exit("Falta a chave da carteira: defina LNBITS_INVOICE_KEY ou crie ~/.lnbits_invoice_key")
+    return key
+
+
 API_URL = "https://wallet.br-ln.com/api/v1/payments"
-API_KEY = "0efbe93958fc40a396effe783291a369"
+# Chave de LEITURA (invoice) da carteira: nunca no codigo. Vem da variavel LNBITS_INVOICE_KEY
+# ou do arquivo ~/.lnbits_invoice_key (chmod 600).
+API_KEY = load_api_key()
 DEFAULT_AMOUNT_USD = 5
 DEFAULT_MEMO = "Pi Zero LCD Invoice"
 DEFAULT_EXPIRY_SECONDS = 300  # 5 minutes
